@@ -44,7 +44,8 @@
             自動按時間順序排序，自動加總籃車數(請確認日期顯示是否正確)
           </p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" @click="clearData" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs md:text-sm font-bold cursor-pointer">清空資料</button>
           <button
             @click="exportJson"
             class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs md:text-sm font-bold transition-all cursor-pointer shadow-sm"
@@ -53,7 +54,7 @@
             匯出
           </button>
           <div class="text-xs text-slate-400 font-mono hidden md:block">
-            v2.7 // JSON Export
+            v2.8 // JSON Export
           </div>
         </div>
       </header>
@@ -74,12 +75,15 @@
                 ></span>
                 北上郵件轉運
               </h2>
+              <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" @click="quickAddCar('north')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs md:text-sm font-semibold cursor-pointer">＋ 臨時車次</button>
               <button
                 @click="addRow('north')"
                 class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 active:scale-95 rounded-lg text-xs md:text-sm font-semibold transition-all cursor-pointer shadow-xs"
               >
                 ＋ 新增一列
               </button>
+              </div>
             </div>
 
             <div
@@ -280,12 +284,15 @@
                 ></span>
                 南下郵件載運
               </h2>
+              <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" @click="quickAddCar('south')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs md:text-sm font-semibold cursor-pointer">＋ 臨時車次</button>
               <button
                 @click="addRow('south')"
                 class="px-3.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 active:scale-95 rounded-lg text-xs md:text-sm font-semibold transition-all cursor-pointer shadow-xs"
               >
                 ＋ 新增一列
               </button>
+              </div>
             </div>
 
             <div
@@ -451,6 +458,7 @@
                   <input
                     type="text"
                     v-model="newNorthCar"
+                    @keyup.enter="addCarOption('north')"
                     placeholder="新增車次"
                     class="border border-slate-200 rounded-lg px-2 py-1 text-xs flex-1 focus:outline-hidden focus:border-emerald-500"
                   />
@@ -488,6 +496,7 @@
                   <input
                     type="text"
                     v-model="newSouthCar"
+                    @keyup.enter="addCarOption('south')"
                     placeholder="新增車次"
                     class="border border-slate-200 rounded-lg px-2 py-1 text-xs flex-1 focus:outline-hidden focus:border-indigo-500"
                   />
@@ -571,7 +580,7 @@
     </div>
 
     <script>
-      const { createApp, ref, computed } = Vue;
+      const { createApp, ref, computed, watch } = Vue;
 
       createApp({
         setup() {
@@ -606,6 +615,24 @@
             "臺南郵局車",
             "桃園外包車",
           ]);
+
+          // 車次庫僅儲存在目前瀏覽器，不影響伺服器或其他裝置。
+          const storageKey = "tainan_post_report_car_options_v28";
+          try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+            for (const [key, options] of [["north", northCarOptions], ["south", southCarOptions]]) {
+              if (Array.isArray(saved?.[key]) && saved[key].every(v => typeof v === "string" && v.trim())) {
+                options.value = [...new Set(saved[key])];
+              }
+            }
+          } catch (error) { console.warn("車次庫讀取失敗", error); }
+          watch([northCarOptions, southCarOptions], () => {
+            try {
+              localStorage.setItem(storageKey, JSON.stringify({north: northCarOptions.value, south: southCarOptions.value}));
+            } catch (error) {
+              alert("無法儲存車次庫；本次仍可使用，但重新開啟可能遺失。");
+            }
+          }, { deep: true, flush: "sync" });
 
           const createInitialRows = () =>
             Array.from({ length: 12 }, () => ({
@@ -676,9 +703,36 @@
             }
           };
 
+          const clearData = () => {
+            if (!confirm("確定清空北上、南下及留置回報資料？此操作無法復原，車次庫將保留。")) return;
+            northRows.value = createInitialRows();
+            southRows.value = createInitialRows();
+            status0000.value = status0200_main.value = status0200_east.value = statusSouth.value = 0;
+            northResponseMeasure.value = "交10:00車次載運";
+            newNorthCar.value = newSouthCar.value = "";
+            copyStatus.value = "一鍵複製";
+          };
+
+          const quickAddCar = (type) => {
+            const options = type === "north" ? northCarOptions : southCarOptions;
+            const rows = type === "north" ? northRows : southRows;
+            const name = prompt(`請輸入${type === "north" ? "北上" : "南下"}臨時車次名稱（例如：臺中臨時加班車）`);
+            if (name === null || !name.trim()) return;
+            const car = name.trim();
+            if (!options.value.includes(car)) options.value.push(car);
+            const empty = rows.value.find(row => !row.time && !row.carType && (row.count === null || row.count === ""));
+            if (empty) empty.carType = car;
+            else rows.value.push({time: "", carType: car, count: null});
+          };
+
           const removeCarOption = (type, index) => {
-            if (type === "north") northCarOptions.value.splice(index, 1);
-            if (type === "south") southCarOptions.value.splice(index, 1);
+            const options = type === "north" ? northCarOptions : southCarOptions;
+            const rows = type === "north" ? northRows : southRows;
+            if (rows.value.some(row => row.carType === options.value[index])) {
+              alert("此車次正在回報資料中使用，請先移除或變更該列車次。");
+              return;
+            }
+            options.value.splice(index, 1);
           };
 
           const totalNorthCount = computed(() => {
@@ -1002,6 +1056,8 @@
             finalReport,
             copyToClipboard,
             exportJson,
+            clearData,
+            quickAddCar,
           };
         },
       }).mount("#app");
