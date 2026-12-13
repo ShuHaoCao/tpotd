@@ -715,8 +715,8 @@
       <main class="main">
         <div class="topbar">
           <div class="title-row">
-            <h2>各階段車次數統計</h2>
-            <p>顯示各階段所有車次之累積次數</p>
+            <h2>MOMO 運務分析</h2>
+            <p>透過歷史數據，鑑往知來，找出細節裡的魔鬼</p>
           </div>
           <div class="status">
             <span class="dot"></span><span id="statusText"></span>
@@ -760,7 +760,7 @@
         <section class="panel active" id="p1">
           <div class="panel-head">
             <div>
-              <h3>各階段車次數分布</h3>
+              <h3>① 各階段車次數統計</h3>
               <p>同一階段每日有幾車次，統計次數與占該階段比例</p>
             </div>
             <div class="controls">
@@ -779,7 +779,7 @@
         <section class="panel" id="p2">
           <div class="panel-head">
             <div>
-              <h3>各階段單位車次順序</h3>
+              <h3>② 單位車次順序統計</h3>
               <p>
                 依當日實際出車順序，將「快捷第1車」簡化為「快捷」後形成序列模式。
               </p>
@@ -796,10 +796,8 @@
         <section class="panel" id="p3">
           <div class="panel-head">
             <div>
-              <h3>③ 單位車次 × 運務員</h3>
-              <p>
-                查看指定階段、指定單位車次由哪些運務員擔任，以及各自占該車次的值班比例。
-              </p>
+              <h3>③ 各車次運務員統計</h3>
+              <p>查詢各階段車次有哪些運務員值勤及占該車次值班比例</p>
             </div>
             <div class="controls">
               <div class="field">
@@ -817,10 +815,8 @@
         <section class="panel" id="p4">
           <div class="panel-head">
             <div>
-              <h3>④ 運務員車次結構</h3>
-              <p>
-                用姓名反查該運務員曾擔任哪些階段／單位車次，百分比以此人的全部值班車次為分母。
-              </p>
+              <h3>④ 運務員車次數統計</h3>
+              <p>用姓名查詢該運務員曾擔任哪些階段／單位車次，次數及佔比</p>
             </div>
             <div class="controls">
               <div class="field">
@@ -834,9 +830,9 @@
         <section class="panel" id="p5">
           <div class="panel-head">
             <div>
-              <h3>⑤ 運務員每日車次</h3>
+              <h3>⑤ 運務員每日車次圖</h3>
               <p>
-                直條圖顯示選定運務員每日總車次；圖表仍顯示全部日期（包含未值勤日），值班平均僅計算有值班的日期。
+                圖表仍顯示全部日期（包含未值勤日），值班平均僅計算有值班的日期。
               </p>
             </div>
             <div class="controls">
@@ -887,6 +883,16 @@
           </div>
           <div class="card"><div id="t6"></div></div>
         </section>
+        <section class="panel" id="p7">
+          <div class="panel-head">
+            <div><h3>⑦ 車次歷史件數查詢</h3><p>依新市倉每日總車次，查詢各階段車次、籃車數及歷史郵件量（車次及籃車數不含永康倉）。</p></div>
+            <div class="controls">
+              <div class="field"><label for="s7trips">每日總車次</label><select id="s7trips"></select></div>
+              <div class="field"><label for="s7sort">排序方式</label><select id="s7sort"><option value="dateDesc">日期由新至舊</option><option value="dateAsc">日期由舊至新</option><option value="mailDesc">郵件量由高至低</option><option value="mailAsc">郵件量由低至高</option></select></div>
+            </div>
+          </div>
+          <div class="card"><div id="t7"></div><div class="legend-note">總車次取新市倉 warehouse_summary.xs_warehouse.trips；各階段依 stages.cars 筆數計算。籃車數取新市倉 warehouse_summary.xs_warehouse.carts；郵件量取 summary.total_mails。零件數保留於明細，但不納入郵件量摘要及每車件數，以避免未確認的零值影響派車參考；不代表已確認漏登。階段明細與總車次不符時另行標示。</div></div>
+        </section>
       </main>
     </div>
     <script>
@@ -898,6 +904,7 @@
         ["p4", "運務員車次數統計"],
         ["p5", "運務員每日車次圖"],
         ["p6", "各單位車次數統計"],
+        ["p7", "車次歷史件數查詢"],
       ];
       const $ = (s) => document.querySelector(s),
         $$ = (s) => [...document.querySelectorAll(s)];
@@ -1048,13 +1055,21 @@
             }
           });
 
-          let rows = [...cnt].map(([cars, n]) => ({
-            stage,
-            cars,
-            n,
-            p: pct(n, denom),
-            denom,
-          }));
+          let cumulative = 0;
+          let rows = [...cnt]
+            .sort((a, b) => a[0] - b[0])
+            .map(([cars, n]) => {
+              const p = pct(n, denom);
+              cumulative += p;
+              return {
+                stage,
+                cars,
+                n,
+                p,
+                cumulativeP: Math.min(100, +cumulative.toFixed(1)),
+                denom,
+              };
+            });
 
           if (sortMode === "pctDesc") {
             rows.sort((a, b) => b.p - a.p || a.cars - b.cars);
@@ -1077,10 +1092,10 @@
               <section class="stage-group">
                 <div class="stage-group-title">◆ ${escapeHtml(stage)}</div>
                 ${table(
-                  ["階段車次", "累計次數", "百分比", "分母"],
+                  ["階段車次", "累計次數", "百分比", "累積百分比"],
                   rows.map(
                     (r) =>
-                      `<tr><td><b>${escapeHtml(r.stage)}第${r.cars}車</b><div class="muted">總車次第${r.cars}車</div></td><td>${r.n} 次</td><td>${pctCell(r.p)}</td><td class="muted">${r.denom} 個日期</td></tr>`,
+                      `<tr><td><b>${escapeHtml(r.stage)}第${r.cars}車</b><div class="muted">總車次第${r.cars}車</div></td><td>${r.n} 次</td><td>${pctCell(r.p)}</td><td>${pctCell(r.cumulativeP)}</td></tr>`,
                   ),
                 )}
               </section>`,
@@ -1475,6 +1490,45 @@
         });
       }
 
+      function historyNumber(v) {
+        if (v === null || v === undefined || String(v).trim() === "") return null;
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      }
+      function historyTrips(d) {
+        return historyNumber(d.warehouse_summary?.xs_warehouse?.trips);
+      }
+      function render7() {
+        const days = filteredDays();
+        const sel = $("#s7trips");
+        const old = sel.value;
+        const counts = new Map();
+        days.forEach(d => { const n = historyTrips(d); if (n !== null) counts.set(n, (counts.get(n) || 0) + 1); });
+        const options = [...new Set([...RAW.map(historyTrips).filter(n => n !== null), ...counts.keys()])].sort((a,b)=>a-b);
+        sel.innerHTML = options.map(n => `<option value="${n}">${n} 車次（${counts.get(n)||0} 天）</option>`).join("");
+        if (options.some(n => String(n) === old)) sel.value = old;
+        else if (options.includes(3)) sel.value = "3";
+        const rows = days.filter(d => sel.value !== "" && historyTrips(d) === Number(sel.value)).map(d => {
+          const stages = [1,2,3].map(n => (d.stages || []).filter(s => stageNum(s.stage_name || "") === n).reduce((a,s)=>a+(s.cars||[]).length,0));
+          return {d, stages, trips: historyTrips(d), carts: historyNumber(d.warehouse_summary?.xs_warehouse?.carts), mails: historyNumber(d.summary?.total_mails)};
+        });
+        const mode = $("#s7sort").value;
+        const dateCmp = (a,b) => String(b.d.date).localeCompare(String(a.d.date));
+        rows.sort((a,b) => {
+          if (mode === "dateAsc") return -dateCmp(a,b);
+          if (mode === "mailDesc" || mode === "mailAsc") {
+            if (a.mails === null || b.mails === null) return (a.mails === null ? 1 : 0)-(b.mails === null ? 1 : 0)||dateCmp(a,b);
+            return (mode === "mailDesc" ? b.mails-a.mails : a.mails-b.mails)||dateCmp(a,b);
+          }
+          return dateCmp(a,b);
+        });
+        const valid = rows.map(r=>r.mails).filter(n=>n !== null && n>0);
+        const fmt = n => n === null ? "—" : n.toLocaleString("zh-TW", {maximumFractionDigits:2});
+        const stat = (label,value) => `<div class="chart-stat"><span>${label}</span><strong>${value}</strong></div>`;
+        const summary = `<div class="unit-summary">${stat("符合條件天數",rows.length+" 天")}${stat("平均郵件量",valid.length?fmt(valid.reduce((a,b)=>a+b,0)/valid.length)+" 件":"—")}${stat("最高郵件量",valid.length?fmt(Math.max(...valid))+" 件":"—")}${stat("最低非零郵件量",valid.length?fmt(Math.min(...valid))+" 件":"—")}</div><p class="legend-note">郵件量有效樣本：${valid.length} 天；零值或缺值：${rows.length-valid.length} 天。</p>`;
+        $("#t7").innerHTML = summary + table(["日期","星期","第1階段","第2階段","第3階段","新市總車次","籃車數（台）","郵件量（件）","平均每車件數","資料檢核"], rows.map(r=>`<tr><td>${escapeHtml(r.d.date)}</td><td>${escapeHtml(r.d.weekday||"—")}</td>${r.stages.map(n=>`<td>${n}</td>`).join("")}<td><span class="tag">${r.trips} 車次</span></td><td>${fmt(r.carts)}</td><td><b>${fmt(r.mails)}</b></td><td>${r.mails>0 && r.trips>0 ? fmt(r.mails/r.trips):"—"}</td><td>${[r.stages.reduce((a,b)=>a+b,0)!==r.trips?"階段合計不符":"",r.mails===null?"件數缺值":r.mails===0?"零件數待確認":""].filter(Boolean).join("；")||"—"}</td></tr>`));
+      }
+
       function renderAll() {
         render1();
         render2();
@@ -1482,8 +1536,11 @@
         render4();
         renderChart();
         render6();
+        render7();
       }
       buildNav();
+      $("#s7trips").onchange = render7;
+      $("#s7sort").onchange = render7;
       $("#s1sort").onchange = render1;
       $("#s2").onchange = render2;
       $("#s3stage").onchange = () => render3(true);
@@ -1528,6 +1585,7 @@
       async function loadLatestData() {
         const candidates = [
           "momo_dispatch_data.json",
+          "momo_dispatch_data(9).json",
           "momo_dispatch_data(8).json",
         ];
         let lastError;
