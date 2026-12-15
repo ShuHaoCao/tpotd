@@ -25672,5 +25672,107 @@
         ]
       }
     ]
+  },
+  {
+    "seq": "187",
+    "date": "2026-12-15",
+    "weekday": "週二",
+    "summary": {
+      "total_duration": "6小時41分鐘",
+      "total_trips": 4,
+      "total_carts": 71,
+      "grand_total_trips": 6,
+      "grand_total_carts": 84,
+      "total_mails": 3298,
+      "mail_per_cart": 46.4507042253521,
+      "mail_per_trip": 824.5,
+      "contribution": {
+        "trip_outsource": "0%",
+        "trip_post": "100%",
+        "cart_outsource": "0%",
+        "cart_post": "100%"
+      }
+    },
+    "warehouse_summary": {
+      "yk_warehouse": { "trips": 2, "carts": 13 },
+      "xs_warehouse": { "trips": 4, "carts": 71 },
+      "outsource": {
+        "total": { "trips": 0, "carts": 0 },
+        "stage1": { "trips": 0, "carts": 0 },
+        "stage2": { "trips": 0, "carts": 0 },
+        "stage3": { "trips": 0, "carts": 0 }
+      },
+      "post": {
+        "total": { "trips": 4, "carts": 71 },
+        "stage1": { "trips": 2, "carts": 36 },
+        "stage2": { "trips": 1, "carts": 18 },
+        "stage3": { "trips": 1, "carts": 17 }
+      }
+    },
+    "stages": [
+      {
+        "stage_name": "第1階段",
+        "cars": [
+          {
+            "car_name": "第1階段第1車",
+            "display_name": "總車次第1車",
+            "call_time": "21:50",
+            "driver": "張正德(快捷)",
+            "return_time": "22:25",
+            "arrival_time": "23:02",
+            "transit_duration_mins": 37,
+            "loaded_carts": 18,
+            "trip_no": "快捷第1車",
+            "interval_mins": null
+          },
+          {
+            "car_name": "第1階段第2車",
+            "display_name": "總車次第2車",
+            "call_time": "22:25",
+            "driver": "陳柏林(128)",
+            "return_time": "23:57",
+            "arrival_time": "00:40",
+            "transit_duration_mins": 42.9999999999998,
+            "loaded_carts": 18,
+            "trip_no": "運輸第1車",
+            "interval_mins": 35
+          }
+        ]
+      },
+      {
+        "stage_name": "第2階段",
+        "cars": [
+          {
+            "car_name": "第2階段第1車",
+            "display_name": "總車次第3車",
+            "call_time": "01:21",
+            "driver": "葉育宏(快捷)",
+            "return_time": "02:26",
+            "arrival_time": "03:06",
+            "transit_duration_mins": 40,
+            "loaded_carts": 18,
+            "trip_no": "快捷第2車",
+            "interval_mins": null
+          }
+        ]
+      },
+      {
+        "stage_name": "第3階段",
+        "cars": [
+          {
+            "car_name": "第3階段第1車",
+            "display_name": "總車次第4車",
+            "call_time": "03:02",
+            "driver": "張正德(快捷)",
+            "return_time": "03:51",
+            "arrival_time": "04:31",
+            "transit_duration_mins": 40,
+            "loaded_carts": 17,
+            "trip_no": "快捷第3車",
+            "interval_mins": null
+          }
+        ]
+      }
+    ]
   }
 ]
