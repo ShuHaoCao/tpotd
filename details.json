@@ -1,7 +1,7 @@
 {
   "schema": "tainan_post_momo_details.v1",
   "title": "MOMO進出口統計詳情資料庫",
-  "updatedAt": "2026-12-19T21:25:57.962Z",
+  "updatedAt": "2026-12-20T21:12:46.082Z",
   "reports": {
     "2026-08-05": {
       "date": "2026-08-05",
@@ -27169,6 +27169,172 @@
         "averagePerCart": 22.547619047619047,
         "averagePerTrip": 405.85714285714283,
         "outboundInboundRatio": 1.7746478873239437,
+        "note": ""
+      },
+      "signatures": {
+        "maker": "曹書豪",
+        "dutyOfficer": "曹書豪",
+        "supervisor": "王昭文"
+      }
+    },
+    "2026-12-20": {
+      "date": "2026-12-20",
+      "rocDate": "115年12月20日星期週日",
+      "weekday": "週日",
+      "unit": "臺南郵局運輸股",
+      "title": "MOMO進出口統計表",
+      "generatedAt": "2026-12-20T21:12:46.081Z",
+      "inbound": {
+        "stages": [
+          {
+            "stageName": "第1階段",
+            "rows": [
+              {
+                "time": "23:10",
+                "carNo": "第1車",
+                "driver": "張正德(快捷)",
+                "workItem": "快捷第1車",
+                "carts": 18
+              },
+              {
+                "time": "23:48",
+                "carNo": "第2車",
+                "driver": "陳柏林(128)",
+                "workItem": "運輸第1車",
+                "carts": 18
+              },
+              {
+                "time": "01:13",
+                "carNo": "第3車",
+                "driver": "周恆毅(夜2)",
+                "workItem": "運輸第2車",
+                "carts": 9
+              }
+            ],
+            "subtotalTrips": 3,
+            "subtotalCarts": 45
+          },
+          {
+            "stageName": "第2階段",
+            "rows": [
+              {
+                "time": "02:46",
+                "carNo": "第1車",
+                "driver": "張正德(快捷)",
+                "workItem": "快捷第2車",
+                "carts": 18
+              },
+              {
+                "time": "03:12",
+                "carNo": "第2車",
+                "driver": "岩研(夜1)",
+                "workItem": "運輸第3車",
+                "carts": 9
+              }
+            ],
+            "subtotalTrips": 2,
+            "subtotalCarts": 27
+          },
+          {
+            "stageName": "第3階段",
+            "rows": [
+              {
+                "time": "04:29",
+                "carNo": "第1車",
+                "driver": "張正德(快捷)",
+                "workItem": "快捷第3車",
+                "carts": 17
+              }
+            ],
+            "subtotalTrips": 1,
+            "subtotalCarts": 17
+          }
+        ],
+        "yongkang": {
+          "trips": 2,
+          "carts": 21
+        },
+        "totalTrips": 8,
+        "totalCarts": 110,
+        "note": ""
+      },
+      "outbound": {
+        "north": {
+          "rows": [
+            {
+              "sequence": 1,
+              "time": "01:00",
+              "carNo": "臺南128車次",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            },
+            {
+              "sequence": 2,
+              "time": "02:00",
+              "carNo": "臺南外包車",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            },
+            {
+              "sequence": 3,
+              "time": "02:00",
+              "carNo": "臺中郵局車",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            },
+            {
+              "sequence": 4,
+              "time": "05:00",
+              "carNo": "桃園外包車",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            },
+            {
+              "sequence": 5,
+              "time": "05:00",
+              "carNo": "臺南郵局車",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            }
+          ],
+          "subtotalTrips": 5,
+          "subtotalCarts": 90
+        },
+        "south": {
+          "rows": [
+            {
+              "sequence": 1,
+              "time": "02:00",
+              "carNo": "臺南郵局車",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            },
+            {
+              "sequence": 2,
+              "time": "03:00",
+              "carNo": "高雄郵局車",
+              "momoCarts": 18,
+              "packageCarts": 0,
+              "totalCarts": 18
+            }
+          ],
+          "subtotalTrips": 2,
+          "subtotalCarts": 36
+        },
+        "totalTrips": 7,
+        "totalCarts": 126,
+        "momoTotal": 126,
+        "packageTotal": 0,
+        "mailCount": 4058,
+        "averagePerCart": 32.20634920634921,
+        "averagePerTrip": 579.7142857142857,
+        "outboundInboundRatio": 1.1454545454545455,
         "note": ""
       },
       "signatures": {
